@@ -6,7 +6,7 @@ import productRouter from './modules/Products/product.router.js';
 import couponRouter from './modules/coupon/coupon.router.js';
 import { glopalErrorHandelling } from "./utils/errorHandlig.js";
 import authRouter from "./modules/auth/auth.router.js";
-import userRouter from "./modules/user/user.router.js";
+import userRouter from "./modules/auth/user/user.router.js";
 import cartRouter from "./modules/cart/cart.router.js";
 import orderRouter from "./modules/order/order.router.js";
 import reviewRouter from './modules/reviews/review.router.js';

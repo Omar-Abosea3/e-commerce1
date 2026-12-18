@@ -1,51 +1,28 @@
 import { nanoid } from "nanoid";
-import userModel from "../../../DB/models/userModel.js";
-import cloudinary from "../../utils/cloudinaryConfigration.js";
-import { asyncHandeller } from "../../utils/errorHandlig.js";
+import userModel from '../../../../DB/models/userModel.js'
+import cloudinary from "../../../utils/cloudinaryConfigration.js";
+import { asyncHandeller } from "../../../utils/errorHandlig.js";
+import { UserService } from "./user.service.js";
 
-export const addProfilePicture = asyncHandeller(async (req, res, next) => {
-  const user = await userModel.findById(req.user._id);
-  if (!req.file) {
-    return next(new Error("you must upload a photo", { cause: 400 }));
+export class UserController{
+  constructor(){
+    this.userService = new UserService();
   }
-  if (!user.customId) {
-    const customId = nanoid();
-    const { public_id, secure_url } = await cloudinary.uploader.upload(
-      req.file.path,
-      {
-        folder: `${process.env.PROJECT_FOLDER}/Users/${customId}`,
-      }
-    );
-    req.imagePath = `${process.env.PROJECT_FOLDER}/Users/${customId}`;
-    user.profile_pic = { secure_url, public_id };
-    user.customId = customId;
-    await user.save();
+  addProfilePicture(req, res){
+    return this.userService.addProfilePicture(req , res);
   }
-  await cloudinary.api.delete_resources_by_prefix(
-    `${process.env.PROJECT_FOLDER}/Users/${user.customId}`
-  );
-  const { secure_url, public_id } = await cloudinary.uploader.upload(
-    req.file.path,
-    {
-      folder: `${process.env.PROJECT_FOLDER}/Users/${user.customId}`,
-    }
-  );
-  req.imagePath = `${process.env.PROJECT_FOLDER}/Users/${user.customId}`;
-  user.profile_pic = { secure_url, public_id };
-  await user.save();
-  return res.status(200).json({ message: "done", user });
-});
 
-export const getAllUsers = asyncHandeller(async (req, res, next) => {
-  if (req.user.role != "SuperAdmin") {
-    return next(new Error("you not have permission to do this" , { cause: 403 }));
+  getAllUsers(_req,res){
+    return this.userService.getAllUsers(res);
   }
-  const users = await userModel.find();
-  if (users.length == 0) {
-    return next(new Error("no users found" , { cause: 403 }));
+
+  deleteMyAccount(req , res){
+    return this.userService.deleteMyAccount(req.user._id,res);
+    
   }
-  return res.status(200).json({ message: "success", users });
-});
+}
+
+
 
 export const deleteUser = asyncHandeller(async (req, res, next) => {
   const { id } = req.query;
