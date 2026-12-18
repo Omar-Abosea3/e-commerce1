@@ -10,15 +10,15 @@
 
 | Metric | Value |
 |---|---|
-| Current branch | `main` (dirty working tree — WIP must be preserved) |
-| Steps in plan | **57** across 12 phases (0–11) |
-| Completed & approved | **2** (Steps 0.1, 0.2) |
-| In progress | **1** (Step 1.1 — Core error primitives) |
-| Not started | **48** |
+| Current branch | `main` at `75d71eb` (`apply solid principals in user`); source clean — only documentation files changed (modified roadmap, untracked `description.md`) |
+| Steps in plan | **58** across 12 phases (0–11): 57 original + documentation Step 0.3 |
+| Completed & approved | **2** (Steps 0.1, 0.2 — approved on the former dirty baseline) |
+| In progress | **1** (Step 0.3 — business-logic `description.md`) |
+| Not started | **49** |
 | Blocked by pending decisions | **6** (1.4, 1.5, 4.2, 4.5, 8.2, 11.3) |
-| Current phase | Phase 1 — Core infrastructure (Step 1.1 implemented, pending review) |
-| Next eligible step | **Step 1.1 — awaiting `APPROVE`; after approval: 1.2 BaseRepository** (do not start without `NEXT`) |
-| Last command from user | `NEXT` — Step 1.1 started |
+| Current phase | Phase 0 — documentation (Step 0.3 in progress) |
+| Next eligible step | **Step 0.3 — awaiting review; do not start another step without `NEXT`** |
+| Last command from user | Create `description.md` with business logic, all flows/functions, and the folder/file tree |
 
 ### 1.1 Actual-state audit vs `plan.md`
 
@@ -27,14 +27,14 @@ Verified by reading source files, `README.md`, `package.json`, `.gitignore`, and
 | Finding | Plan claim | Actual state | Impact |
 |---|---|---|---|
 | Partial WIP in auth/user/cloudinary | Yes | Confirmed: `auth.setrvice.js` empty + import missing `.js`; `user.service.js` has undefined `next` and signature mismatch; `UserController` mixes class + functions; `CloudinaryOperations` uses undefined `next` and missing `this.`; `MulterServices` dead code | D2 must be resolved before Step 1.4 |
-| `src/core/` and `src/infrastructure/` | To be created | Absent — no new directories exist yet | All Phase 1–2 steps start from zero |
+| `src/core/` and `src/infrastructure/` | To be created | `src/core/` exists in the committed WIP (`AppError.js`, `asyncHandler.js`, `index.js`); `src/infrastructure/` is absent | Later steps must start from the committed WIP, not an empty tree |
 | Fat controllers in catalog/cart/coupon/order/wishlist/review | Yes | Confirmed: product controller 578 lines, order 507 lines, all with inline DB/infra calls | Phase 5–10 scope accurate |
 | Direct model imports in services/controllers | Yes | Confirmed across all modules | DIP violations as documented |
 | Hard-coded Cloudinary credentials | Yes | Confirmed in `src/utils/cloudinaryConfigration.js`; `configs/.env` is gitignored | D5 before Step 1.5 |
 | JS syntax health | Not stated | **All 66 JS files pass `node --check`** (syntax only, imports not resolved) | Good baseline; note missing `.js` import is a *runtime* failure, not syntax |
 | Test / lint / Postman config | Implicit | None in repo: no `test` script, no ESLint/Prettier/Jest/Vitest/Mocha config, no Postman collection file | I cannot run automated API tests; you must supply Postman results |
 | Runtime tooling | Not stated | Node `v26.15.0`; `npm` blocked by PowerShell execution policy, but works via `node <path>\npm-cli.js` (npm 11.21.3). `node index.js` works directly | Use `node --check` and `node index.js`; avoid plain `npm` commands unless using the CLI workaround |
-| Git state | WIP uncommitted | `main` with: modified `src/index.router.js`, `src/services/multerCloudinary.js`; deleted `src/modules/user/user.*` (3 files); untracked `agents/`, `src/modules/auth/auth.setrvice.js`, `src/modules/auth/user/`, `src/services/cloudinaryService.js` | **Never reset/stash/discard without your explicit approval** |
+| Git state | WIP uncommitted | Current `main` commit `75d71eb` already contains the auth/user/core WIP; working tree has only documentation changes: modified `agents/implementation-roadmap.md`, untracked `description.md` | **Never reset/stash/discard without your explicit approval** |
 | `.gitignore` | Not stated | Ignores `node_modules`, `/configs/.env`, `package-lock.json` | `.env` will not be committed; Postman collection snapshots need a safe location |
 
 ### 1.2 Additional findings not in the plan (flagged, not changed)
@@ -110,6 +110,7 @@ Legend: `[D#]` = blocked until that decision is approved. Parallel branches are 
 |---|---|---|---|---|---|
 | 0.1 Freeze baseline | `[x]` Completed and Approved | none | No source files; branch/commit **skipped** per D8; no baseline file archived | Read-only checks passed and user explicitly approved | **Done by me:** git state inspected, `node --check` on 66 files (all pass), full module import smoke test (`index.router.js` loads), `auth.setrvice.js` load failure confirmed. **Note:** user approved without sharing Postman snapshots, so no archived "before" response set exists; see remaining-verification note in Section 6. |
 | 0.2 Behavior contract sheet | `[x]` Completed and Approved | 0.1 | Created `agents/behavior-contract.md` (59,908 bytes) | 69 endpoint cards covering method/path/roles/middleware/status/body keys/error messages+cause/side effects, copied verbatim; separate WIP-deviation and quirk registers | Done: 69 cards verified by count; source cross-checked; user explicitly approved |
+| 0.3 Business-logic description file | `[~]` In progress — `description.md` created, pending review | 0.2 | Created root `description.md` | Business logic, all flows, exported functions/classes, models, integrations, quirks/WIP caveats, and complete folder/file tree documented from the current checkout | Static/source review only; no source files changed; user must approve before any later step |
 
 ### Phase 1 — Core layer + stabilize WIP
 
@@ -265,4 +266,4 @@ Legend: `[D#]` = blocked until that decision is approved. Parallel branches are 
 | `STOP` | Halt immediately |
 | `DECISION` | Discuss a pending decision without implementing |
 
-**Current state: Phase 0 complete; Steps 0.1 and 0.2 are `[x]` Completed and Approved. Step 1.1 is `[~]` implemented and awaiting review.** Step 1.1 added only the three new `src/core/` files; no existing source code and no git history modified (D8 = no git writes). `node --check`, 6 behavioral smoke checks, and full router-graph import all passed. **Open verification gap:** no Postman "before" snapshots were shared/archived, so later byte-for-byte response comparisons rely on `agents/behavior-contract.md` plus your retained Postman results. **Risk note:** without a git baseline, later steps share the existing dirty WIP tree, so per-step rollback granularity is reduced. **Next eligible step after approval: 1.2 — BaseRepository.** STOPPED — awaiting `REVIEW` / `APPROVE` / `FIX`.
+**Current state: Phase 0 documentation in progress; Steps 0.1 and 0.2 are `[x]` Completed and Approved on the former dirty baseline; Step 0.3 is implemented and awaiting review.** Step 0.3 created root `description.md` (business logic, all 69 endpoints, exported functions/classes, WIP defects, exact tree) and updated this roadmap. No source files were changed in this step and no git writes were performed (D8). **Open verification gap:** no Postman "before" snapshots were shared/archived, so later byte-for-byte response comparisons rely on `agents/behavior-contract.md` plus your retained Postman results. **Risk note:** the current `main` commit already contains partial auth/user/core WIP, so later steps must treat it as the baseline; D1/D2 remain unresolved. **Next action: none automatically — await `REVIEW` / `APPROVE` / `FIX` for Step 0.3, then explicit `NEXT` before any later step.** STOPPED — awaiting your command.

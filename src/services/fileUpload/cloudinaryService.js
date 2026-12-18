@@ -1,5 +1,5 @@
 import { nanoid } from "nanoid";
-import cloudinary from "../utils/cloudinaryConfigration.js";
+import cloudinary from "../../utils/cloudinaryConfigration.js";
 
 export class CloudinaryOperations {
   constructor() {

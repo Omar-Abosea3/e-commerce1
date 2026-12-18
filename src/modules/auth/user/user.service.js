@@ -1,4 +1,4 @@
-import { CloudinaryOperations } from "../../../services/cloudinaryService.js";
+import { CloudinaryOperations } from "../../../services/fileUpload/cloudinaryService.js";
 import { UserReposatory } from "./user.reposatory.js";
 
 export class UserService {
