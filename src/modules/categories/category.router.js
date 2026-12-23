@@ -1,21 +1,22 @@
 import { Router } from "express";
-import allowedEstensions from "../../utils/allowedExtensions.js";
-import * as category from './category.controller.js'
+import allowedEstensions from "../../constants/allowedExtensions.js";
+import { CategoryController } from "./category.controller.js";
 import authentication from "../../middleware/authentication.js";
 import { validationCoreFunction } from "../../middleware/validation.js";
 import { createCategorySchema, deleteCategorySchema, getOneCategorySchema, searchCategorySchema, updateCategorySchema } from "./category.validationSchema.js";
 import logOutMiddleware from "../../middleware/logOutMiddleware.js";
-import { roleSecurity } from "../../utils/systemRoles.js";
+import { roleSecurity } from "../../constants/systemRoles.js";
 import MulterServices from "../../services/fileUpload/multer.service.js";
+
 const router = Router();
-const multerServices= new MulterServices();
+const categoryController = new CategoryController();
+const multerServices = new MulterServices();
 
-router.post('/' , authentication(roleSecurity.private) , logOutMiddleware , multerServices.multerCloudinary(allowedEstensions.Images).single('image') , validationCoreFunction(createCategorySchema) , category.createCategory);
-router.get('/' ,  category.getAllCategories);
-router.get('/category/:id' , validationCoreFunction(getOneCategorySchema) ,  category.getOneCategory);
-router.delete('/:categoryId' , authentication(roleSecurity.private) , logOutMiddleware , validationCoreFunction(deleteCategorySchema) ,  category.deleteCategory);
-router.put('/:categoryId' , authentication(roleSecurity.private) , logOutMiddleware , multerServices.multerCloudinary(allowedEstensions.Images).single('image') , validationCoreFunction(updateCategorySchema) , category.updateCategory);
-router.get('/search' , validationCoreFunction(searchCategorySchema) , category.searchCategory);
- 
+router.post('/', authentication(roleSecurity.private), logOutMiddleware, multerServices.multerCloudinary(allowedEstensions.Images).single('image'), validationCoreFunction(createCategorySchema), categoryController.createCategory);
+router.get('/', categoryController.getAllCategories);
+router.get('/category/:id', validationCoreFunction(getOneCategorySchema), categoryController.getOneCategory);
+router.delete('/:categoryId', authentication(roleSecurity.private), logOutMiddleware, validationCoreFunction(deleteCategorySchema), categoryController.deleteCategory);
+router.put('/:categoryId', authentication(roleSecurity.private), logOutMiddleware, multerServices.multerCloudinary(allowedEstensions.Images).single('image'), validationCoreFunction(updateCategorySchema), categoryController.updateCategory);
+router.get('/search', validationCoreFunction(searchCategorySchema), categoryController.searchCategory);
 
-export default router ;
+export default router;

@@ -1,10 +1,12 @@
-import userModel from "../../DB/models/userModel.js";
-import { asyncHandeller } from "../utils/errorHandlig.js";
+import { UserRepository } from "../modules/auth/user/user.repository.js";
+import { AppError, asyncHandler } from "../core/index.js";
 
-const logOutMiddleware = asyncHandeller(async( req , res , next) => {
-    const user = await userModel.findById(req.user._id);
+const userRepository = new UserRepository();
+
+const logOutMiddleware = asyncHandler(async (req, res, next) => {
+    const user = await userRepository.findById(req.user._id);
     if(!user.isLoggedIn || user.status == 'offline'){
-        return next(new Error('this user has been logedOut' , {cause:400}));
+        throw new AppError('this user has been logedOut', 400);
     }
     next();
 });

@@ -1,24 +1,22 @@
-import  jwt  from "jsonwebtoken";
-import userModel from "../../DB/models/userModel.js";
+import logger from "../config/logger.js";
+import { UserRepository } from "../modules/auth/user/user.repository.js";
+import { TokenService } from "../services/auth/token.service.js";
+
+const userRepository = new UserRepository();
+const tokenService = new TokenService();
 
 const authentication = (roles) => {
   return async (req, res, next) => {
     try {
       const { bearertoken } = req.headers;
-      console.log(bearertoken);
       if (!bearertoken) {
         return next(new Error("not authenticated user", { cause: 400 }));
       }
       const bearerLength = process.env.BEARERKEY.length;
-      console.log(bearerLength);
       const token = bearertoken.slice(bearerLength);
-      console.log(token);
       try {
-        console.log(jwt.verify(token, process.env.TOKEN_SECRET));
-        const decoded = jwt.verify(token, process.env.TOKEN_SECRET);
-        console.log(decoded.id);
-        const user = await userModel.findById(decoded.id);
-        console.log(user);
+        const decoded = tokenService.verify(token, process.env.TOKEN_SECRET);
+        const user = await userRepository.findById(decoded.id);
         if (!user) {
           return next(new Error("not founded user", { cause: 404 }));
         }
@@ -28,17 +26,15 @@ const authentication = (roles) => {
         req.user = user;
         next();
       } catch (error) {
-        console.log(error);
-        console.log(process.env.TOKEN_SECRET);
+        logger.debug({ err: error }, "Token verification failed");
         if (error == "TokenExpiredError: jwt expired") {
           // searching for user by expired token that have been stored in data base .
-          const findUser = await userModel.findOne({ tokens: {$in:[token]} });
+          const findUser = await userRepository.findOne({ tokens: {$in:[token]} });
           if (!findUser) {
             return next(new Error("wrong token", { cause: 404 }));
           }
-          console.log(findUser);
           // generate new token .
-          const refreshedToken = jwt.sign(
+          const refreshedToken = tokenService.sign(
             { email: findUser.email, id: findUser._id, isLoggedIn: true },
             process.env.TOKEN_SECRET,
             { expiresIn: "23h" }
@@ -51,8 +47,8 @@ const authentication = (roles) => {
             );
           }
           // store new token in data base .
-          findUser.token = refreshedToken;
-          await findUser.save();
+          findUser.tokens.push(refreshedToken);
+          await userRepository.save(findUser);
           return res
             .status(200)
             .json({ message: "token refreshed", refreshedToken });
@@ -60,6 +56,7 @@ const authentication = (roles) => {
         return next(new Error("invalid Token", { cause: 400 }));
       }
     } catch (error) {
+      logger.error({ err: error }, "Error in authentication middleware");
       return next(new Error("error in auth", { cause: 500 }));
     }
   };

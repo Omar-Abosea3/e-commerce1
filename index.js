@@ -1,14 +1,14 @@
-import dotenv from 'dotenv';
+import './src/config/env.js';
 import express from 'express';
 import bootstrap from './src/index.router.js';
-import path from 'path';
-import { changeCouponStatus, removeNonConfirmedAccount } from './src/utils/cron.js';
-dotenv.config({path:path.resolve('./configs/.env')});
+import logger from './src/config/logger.js';
+import { CronService } from './src/services/cron/cron.service.js';
 const app = express();
-const port = 5000;
-changeCouponStatus();
-removeNonConfirmedAccount();
+const port = parseInt(process.env.PORT) || 5000;
+const cronService = new CronService();
+cronService.changeCouponStatus();
+cronService.removeNonConfirmedAccount();
 bootstrap(app , express);
-console.log('omar_ashraf'.slice(4,5));
-app.listen(parseInt(process.env.PORT) || port , _=>{console.log(`running on .... ${parseInt(process.env.PORT)}`)});
- 
+app.listen(port, () => {
+    logger.info({ port }, "Server is running");
+});

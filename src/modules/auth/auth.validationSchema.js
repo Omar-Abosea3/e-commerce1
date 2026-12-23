@@ -1,5 +1,6 @@
 import joi from 'joi';
 import { generalFields } from '../../middleware/validation.js';
+import systemRoles from '../../constants/systemRoles.js';
 
 export const signUpSchema = {
     body:joi.object({
@@ -14,7 +15,7 @@ export const signUpSchema = {
         }),
         phone : generalFields.phone,
         age : generalFields.age,
-        role : joi.string().max(15).optional(),
+        role : joi.string().allow(systemRoles.USER , systemRoles.SUPER_ADMIN , systemRoles.ADMIN).optional(),
     }).required().options({presence:'required'})
 };
 
@@ -32,9 +33,8 @@ export const generateOTPSchema = {
 };
 
 export const confirmOTPSchema = {
-    body: joi.object({
-        OTP:generalFields.OTP,
-        id:generalFields._id,
+    params: joi.object({
+        token:generalFields.token,
     }).required().options({presence:'required'})
 };
 
@@ -47,5 +47,12 @@ export const resetPasswordSchema = {
         OTP:generalFields.OTP,
         password:generalFields.password,
         repassword:generalFields.repassword
+    }).required().options({presence:'required'})
+};
+
+export const unSubscripeSchema = {
+    body : joi.object({
+        OTP:generalFields.OTP,
+        id:generalFields._id,
     }).required().options({presence:'required'})
 };

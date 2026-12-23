@@ -1,18 +1,17 @@
 import { Router } from "express";
-import * as auth from './auth.controller.js'
+import { AuthController } from "./auth.controller.js";
 import { validationCoreFunction } from "../../middleware/validation.js";
-import { confirmOTPSchema, generateOTPSchema, resetPasswordSchema, signInSchema, signUpSchema } from "./auth.validationSchema.js";
+import { confirmOTPSchema, generateOTPSchema, resetPasswordSchema, signInSchema, signUpSchema, unSubscripeSchema } from "./auth.validationSchema.js";
+
 const router = Router();
+const authController = new AuthController();
 
-
-router.post('/signup' , validationCoreFunction(signUpSchema) , auth.signUp);
-router.post('/signin' , validationCoreFunction(signInSchema) , auth.signIn);
-router.post('/generateotp' , validationCoreFunction(generateOTPSchema) , auth.generateOTP);
-router.post('/confirmemail' , validationCoreFunction(confirmOTPSchema) , auth.confirmEmail);
-router.post('/unsubscribe' , validationCoreFunction(confirmOTPSchema) , auth.unsupscribeEmail);
-router.post('/forgetpassword' , validationCoreFunction(confirmOTPSchema) , auth.forgetPassword);
-router.post('/forgetpassword/:id' , validationCoreFunction(resetPasswordSchema) , auth.resetPassword);
-router.post('/loginWithGmail' , auth.loginWithGmail)
-
+router.post('/signup', validationCoreFunction(signUpSchema), authController.signUp);
+router.post('/signin', validationCoreFunction(signInSchema), authController.signIn);
+router.post('/generateotp', validationCoreFunction(generateOTPSchema), authController.generateOTP);
+router.post('/confirmemail/:token', validationCoreFunction(confirmOTPSchema), authController.confirmEmail);
+router.post('/unsubscribe', validationCoreFunction(unSubscripeSchema), authController.unsubscribeEmail);
+router.post('/reset-password/:id', validationCoreFunction(resetPasswordSchema), authController.resetPassword);
+router.post('/loginWithGmail', authController.loginWithGmail);
 
 export default router;

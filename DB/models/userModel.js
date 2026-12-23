@@ -1,5 +1,5 @@
 import { Schema , model } from "mongoose";
-import systemRoles from "../../src/utils/systemRoles.js";
+import systemRoles from "../../src/constants/systemRoles.js";
 
 const userSchema = new Schema({
     firstName:{
