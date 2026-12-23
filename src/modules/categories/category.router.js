@@ -6,7 +6,7 @@ import { validationCoreFunction } from "../../middleware/validation.js";
 import { createCategorySchema, deleteCategorySchema, getOneCategorySchema, searchCategorySchema, updateCategorySchema } from "./category.validationSchema.js";
 import logOutMiddleware from "../../middleware/logOutMiddleware.js";
 import { roleSecurity } from "../../utils/systemRoles.js";
-import MulterServices from "../../services/fileUpload/multerCloudinary.js";
+import MulterServices from "../../services/fileUpload/multer.service.js";
 const router = Router();
 const multerServices= new MulterServices();
 

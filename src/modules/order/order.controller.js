@@ -133,7 +133,6 @@ export const createOrder = asyncHandeller(async(req , res , next) => {
             cancel_url:`https://tradly-front.vercel.app/#/payment-cancel/${token}`,
             line_items:order.products.map(product => {
                 return{
-        
                     price_data:{
                         currency:'EGP',
                         product_data:{

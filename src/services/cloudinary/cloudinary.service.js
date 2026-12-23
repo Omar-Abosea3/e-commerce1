@@ -55,4 +55,4 @@ export class CloudinaryOperations {
     );
     req.imagePath = `${process.env.PROJECT_FOLDER}/${folderPath}/${deletedItem.customId}`;
   }
-}
+};

@@ -9,8 +9,8 @@ export default class MulterServices {
   multerCloudinary(allowedEstensionsArray) {
     this.validateAllowedExtentions(allowedEstensionsArray);
     const storage = this.multer.diskStorage({});
-    const fileFilter = this.fileFilter(req, file, cb);
-    return createFileUpload(fileFilter, storage);
+    const fileFilter = this.createFileFilter(this.allowedEstensions);
+    return this.createFileUpload(fileFilter, storage);
   }
 
   multerLocal(allowedEstensionsArray) {
@@ -23,24 +23,21 @@ export default class MulterServices {
         return cb(null, file.originalname);
       },
     });
-    const fileFilter = this.fileFilter(req, file, cb);
-    return createFileUpload(fileFilter, storage);
+    return this.createFileUpload(this.fileFilter, storage);
   }
 
-  // multerDiskStorage(data = {}){
-  //   return this.multer.diskStorage(data);
-  // }
 
-  fileFilter(req, file, cb) {
-    if (!this.allowedEstensions.includes(file.mimetype)) {
-      cb(new Error("invalid extension", { cause: 400 }), false);
-    }
-    return cb(null, true);
+  createFileFilter(allowedMimetype) {
+    return (req, file, cb) => {
+      if (!allowedMimetype.includes(file.mimetype)) {
+        cb(new Error("invalid extension", { cause: 400 }), false);
+      }
+      return cb(null, true);
+    };
   }
 
   createFileUpload(filter, storage) {
-    const fileUpload = this.multer({ filter, storage });
-    return fileUpload;
+    return this.multer({ filter, storage });
   }
 
   validateAllowedExtentions(allowedExtensions) {
@@ -49,5 +46,5 @@ export default class MulterServices {
     }
     this.allowedEstensions = allowedExtensions;
   }
-}
-
+  
+};
